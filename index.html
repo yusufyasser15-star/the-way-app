@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Way</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: #f4f3ee;
+    margin: 0;
+    padding: 20px;
+    color: #2c2c2a;
+  }
+  .container { max-width: 480px; margin: 0 auto; }
+  h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.5px; }
+  .subtitle { color: #5f5e5a; font-size: 14px; margin-bottom: 20px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  .tab-btn {
+    flex: 1; padding: 10px; border: none; border-radius: 8px;
+    background: #e5e3da; color: #5f5e5a; font-size: 14px; cursor: pointer;
+    font-weight: 500;
+  }
+  .tab-btn.active { background: #0f6e56; color: white; }
+  .card {
+    background: white; border-radius: 12px; padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  label { display: block; font-size: 14px; font-weight: 500; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  input {
+    width: 100%; padding: 10px 12px; border: 1px solid #d3d1c7;
+    border-radius: 8px; font-size: 14px; font-family: inherit;
+    background: #fafaf7;
+  }
+  input:focus { outline: none; border-color: #0f6e56; }
+  .route-group { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .route-chip {
+    padding: 12px; border: 1px solid #d3d1c7; border-radius: 8px;
+    font-size: 14px; cursor: pointer; background: white; display: flex;
+    align-items: center; gap: 8px;
+  }
+  .route-chip .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .route-chip.selected { border-color: #0f6e56; background: #eef6f3; font-weight: 600; }
+  .checkbox-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+  .day-chip {
+    padding: 6px 12px; border: 1px solid #d3d1c7; border-radius: 20px;
+    font-size: 13px; cursor: pointer; background: white; user-select: none;
+  }
+  .day-chip.selected { background: #0f6e56; color: white; border-color: #0f6e56; }
+  .direction-group, .time-group { display: flex; gap: 8px; margin-top: 4px; }
+  .direction-chip, .time-chip {
+    flex: 1; text-align: center; padding: 10px; border: 1px solid #d3d1c7;
+    border-radius: 8px; font-size: 14px; cursor: pointer; background: white;
+  }
+  .direction-chip.selected, .time-chip.selected { background: #0f6e56; color: white; border-color: #0f6e56; }
+  .time-section { display: none; }
+  .time-section.active { display: block; }
+  button.submit {
+    width: 100%; padding: 13px; margin-top: 20px; border: none;
+    border-radius: 8px; background: #0f6e56; color: white;
+    font-size: 15px; font-weight: 500; cursor: pointer;
+  }
+  button.submit:disabled { background: #b4b2a9; }
+  .error { color: #A32D2D; font-size: 13px; margin-top: 4px; }
+  .success-box { text-align: center; padding: 30px 20px; }
+  .success-box .icon { font-size: 40px; margin-bottom: 10px; }
+  .entry { border-bottom: 1px solid #eee; padding: 12px 0; font-size: 14px; }
+  .entry:last-child { border-bottom: none; }
+  .entry-name { font-weight: 600; }
+  .entry-meta { color: #5f5e5a; font-size: 13px; margin-top: 2px; }
+  .empty-state { text-align: center; color: #888780; padding: 30px 0; font-size: 14px; }
+  .count-badge {
+    display: inline-block; background: #0f6e56; color: white;
+    border-radius: 12px; padding: 2px 10px; font-size: 12px; margin-right: 6px;
+  }
+  .loading { text-align: center; color: #888780; padding: 20px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>The Way</h1>
+  <div class="subtitle">اطلب رحلتك وهنوصلك بسواق على نفس الخط</div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('form')" id="tabFormBtn">طلب رحلة</button>
+    <button class="tab-btn" onclick="showTab('admin')" id="tabAdminBtn">كل الطلبات</button>
+  </div>
+
+  <div class="card" id="formView">
+    <div id="formInner">
+      <label>الاسم</label>
+      <input type="text" id="fName" placeholder="اسمك">
+
+      <label>رقم الواتساب</label>
+      <input type="text" id="fPhone" placeholder="01xxxxxxxxx">
+
+      <label>اختار خطك</label>
+      <div class="route-group" id="routeGroup">
+        <div class="route-chip" data-route="مقطم">
+          <span class="dot" style="background:#0f6e56"></span> خط المقطم والدائري
+        </div>
+        <div class="route-chip" data-route="معادي">
+          <span class="dot" style="background:#c0562a"></span> خط المعادي
+        </div>
+      </div>
+
+      <label>الرحلة</label>
+      <div class="direction-group" id="directionGroup">
+        <div class="direction-chip" data-val="ذهاب">ذهاب</div>
+        <div class="direction-chip" data-val="عودة">عودة</div>
+      </div>
+
+      <label>الوقت المطلوب</label>
+      <div class="time-section" id="timeGo">
+        <div class="time-group">
+          <div class="time-chip" data-time="7:30 AM">7:30 AM</div>
+          <div class="time-chip" data-time="9:30 AM">9:30 AM</div>
+        </div>
+      </div>
+      <div class="time-section" id="timeBack">
+        <div class="time-group">
+          <div class="time-chip" data-time="4:30 PM">4:30 PM</div>
+          <div class="time-chip" data-time="6:30 PM">6:30 PM</div>
+        </div>
+      </div>
+
+      <label>الأيام</label>
+      <div class="checkbox-group" id="dayChips">
+        <span class="day-chip" data-day="السبت">السبت</span>
+        <span class="day-chip" data-day="الأحد">الأحد</span>
+        <span class="day-chip" data-day="الاثنين">الاثنين</span>
+        <span class="day-chip" data-day="الثلاثاء">الثلاثاء</span>
+        <span class="day-chip" data-day="الأربعاء">الأربعاء</span>
+        <span class="day-chip" data-day="الخميس">الخميس</span>
+      </div>
+
+      <div class="error" id="formError" style="display:none;"></div>
+      <button class="submit" id="submitBtn" onclick="submitForm()">إرسال الطلب</button>
+    </div>
+    <div class="success-box" id="successBox" style="display:none;">
+      <div class="icon">✓</div>
+      <div style="font-weight:600; margin-bottom:6px;">تم إرسال طلبك</div>
+      <div style="color:#5f5e5a; font-size:14px;">هيتواصل معاك على الواتساب أول ما يتحدد السواق</div>
+    </div>
+  </div>
+
+  <div class="card" id="adminView" style="display:none;">
+    <div id="adminList" class="loading">جاري التحميل...</div>
+  </div>
+</div>
+
+<script>
+let selectedDays = new Set();
+let selectedDirection = null;
+let selectedRoute = null;
+let selectedTime = null;
+
+const ROUTE_LABELS = {
+  'مقطم': 'خط المقطم والدائري',
+  'معادي': 'خط المعادي'
+};
+
+const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbz9lGgkgV-wXath_AxyIjfcAAc85C_27hVtBS2-7iOSk6GohQ8R1NpYZRSCuNvvQ05Spg/exec';
+
+document.querySelectorAll('.day-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const day = chip.dataset.day;
+    if (selectedDays.has(day)) {
+      selectedDays.delete(day);
+      chip.classList.remove('selected');
+    } else {
+      selectedDays.add(day);
+      chip.classList.add('selected');
+    }
+  });
+});
+
+document.querySelectorAll('.route-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.route-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    selectedRoute = chip.dataset.route;
+  });
+});
+
+document.querySelectorAll('.direction-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.direction-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    selectedDirection = chip.dataset.val;
+    selectedTime = null;
+    document.querySelectorAll('.time-chip').forEach(c => c.classList.remove('selected'));
+    document.getElementById('timeGo').classList.toggle('active', selectedDirection === 'ذهاب');
+    document.getElementById('timeBack').classList.toggle('active', selectedDirection === 'عودة');
+  });
+});
+
+document.querySelectorAll('.time-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.time-chip').forEach(c => c.classList.remove('selected'));
+    chip.classList.add('selected');
+    selectedTime = chip.dataset.time;
+  });
+});
+
+function showTab(tab) {
+  document.getElementById('tabFormBtn').classList.toggle('active', tab === 'form');
+  document.getElementById('tabAdminBtn').classList.toggle('active', tab === 'admin');
+  document.getElementById('formView').style.display = tab === 'form' ? 'block' : 'none';
+  document.getElementById('adminView').style.display = tab === 'admin' ? 'block' : 'none';
+  if (tab === 'admin') loadAdmin();
+}
+
+function showError(msg) {
+  const el = document.getElementById('formError');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function clearError() {
+  document.getElementById('formError').style.display = 'none';
+}
+
+async function submitForm() {
+  clearError();
+  const name = document.getElementById('fName').value.trim();
+  const phone = document.getElementById('fPhone').value.trim();
+
+  if (!name || !phone || !selectedRoute || !selectedDirection || !selectedTime || selectedDays.size === 0) {
+    showError('من فضلك املا كل الحقول، اختار خطك، الرحلة، الوقت، ويوم واحد على الأقل');
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.textContent = 'جاري الإرسال...';
+
+  const entry = {
+    name, phone,
+    route: selectedRoute,
+    routeLabel: ROUTE_LABELS[selectedRoute],
+    direction: selectedDirection,
+    time: selectedTime,
+    days: Array.from(selectedDays),
+    submittedAt: new Date().toISOString()
+  };
+
+  try {
+    await fetch(BACKEND_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(entry)
+    });
+    document.getElementById('formInner').style.display = 'none';
+    document.getElementById('successBox').style.display = 'block';
+    sendToWhatsApp(entry);
+  } catch (e) {
+    showError('حصل خطأ، جرب تاني');
+    btn.disabled = false;
+    btn.textContent = 'إرسال الطلب';
+  }
+}
+
+function sendToWhatsApp(entry) {
+  const ownerNumber = '201014757996'; // 01014757996 بصيغة دولية
+  const msg = 'طلب رحلة جديد - The Way\n' +
+    'الاسم: ' + entry.name + '\n' +
+    'الواتساب: ' + entry.phone + '\n' +
+    'الخط: ' + entry.routeLabel + '\n' +
+    'الاتجاه: ' + entry.direction + '\n' +
+    'الوقت: ' + entry.time + '\n' +
+    'الأيام: ' + entry.days.join('، ');
+  const waUrl = 'https://wa.me/' + ownerNumber + '?text=' + encodeURIComponent(msg);
+  setTimeout(() => { window.open(waUrl, '_blank'); }, 600);
+}
+
+async function loadAdmin() {
+  const container = document.getElementById('adminList');
+  container.innerHTML = '<div class="loading">جاري التحميل...</div>';
+  try {
+    const res = await fetch(BACKEND_URL);
+    const entries = await res.json();
+    if (!entries || entries.length === 0) {
+      container.innerHTML = '<div class="empty-state">لسه مفيش طلبات</div>';
+      return;
+    }
+    entries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    let html = '<div style="margin-bottom:12px;"><span class="count-badge">' + entries.length + '</span> طلب</div>';
+    for (const e of entries) {
+      const daysStr = Array.isArray(e.days) ? e.days.join('، ') : e.days;
+      html += '<div class="entry">' +
+        '<div class="entry-name">' + escapeHtml(e.name) + ' — ' + escapeHtml(e.phone) + '</div>' +
+        '<div class="entry-meta">' + escapeHtml(e.routeLabel) + ' · ' + escapeHtml(e.direction) + ' · ' + escapeHtml(e.time) + '</div>' +
+        '<div class="entry-meta">' + escapeHtml(daysStr) + '</div>' +
+        '</div>';
+    }
+    container.innerHTML = html;
+  } catch (e) {
+    container.innerHTML = '<div class="empty-state">حصل خطأ في تحميل الطلبات</div>';
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+</script>
+</body>
+</html>
