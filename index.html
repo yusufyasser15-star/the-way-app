@@ -233,6 +233,8 @@ async function submitForm() {
     return;
   }
 
+  const waWindow = window.open('', '_blank');
+
   const btn = document.getElementById('submitBtn');
   btn.disabled = true;
   btn.textContent = 'جاري الإرسال...';
@@ -255,16 +257,17 @@ async function submitForm() {
     });
     document.getElementById('formInner').style.display = 'none';
     document.getElementById('successBox').style.display = 'block';
-    sendToWhatsApp(entry);
+    sendToWhatsApp(entry, waWindow);
   } catch (e) {
+    if (waWindow) waWindow.close();
     showError('حصل خطأ، جرب تاني');
     btn.disabled = false;
     btn.textContent = 'إرسال الطلب';
   }
 }
 
-function sendToWhatsApp(entry) {
-  const ownerNumber = '201014757996'; // 01014757996 بصيغة دولية
+function sendToWhatsApp(entry, waWindow) {
+  const ownerNumber = '201014757996';
   const msg = 'طلب رحلة جديد - The Way\n' +
     'الاسم: ' + entry.name + '\n' +
     'الواتساب: ' + entry.phone + '\n' +
@@ -273,7 +276,11 @@ function sendToWhatsApp(entry) {
     'الوقت: ' + entry.time + '\n' +
     'الأيام: ' + entry.days.join('، ');
   const waUrl = 'https://wa.me/' + ownerNumber + '?text=' + encodeURIComponent(msg);
-  setTimeout(() => { window.open(waUrl, '_blank'); }, 600);
+  if (waWindow) {
+    waWindow.location.href = waUrl;
+  } else {
+    window.open(waUrl, '_blank');
+  }
 }
 
 async function loadAdmin() {
