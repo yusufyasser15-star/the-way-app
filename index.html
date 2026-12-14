@@ -3,233 +3,598 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Way</title>
+<meta name="theme-color" content="#000000">
+<title>The Way — احجز رحلتك</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; }
+  :root {
+    --black: #000000;
+    --white: #FFFFFF;
+    --surface: #F6F6F6;
+    --surface-2: #EEEEEE;
+    --border: #E2E2E2;
+    --text: #000000;
+    --text-2: #545454;
+    --text-3: #757575;
+    --hover: #333333;
+    --accent: #0F6E56;
+    --negative: #DE1135;
+    --route-moqattam: #0F6E56;
+    --route-maadi: #C0562A;
+    --radius: 8px;
+    --radius-sm: 4px;
+    --ease: 150ms ease-out;
+    --font: 'IBM Plex Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    --font-latin: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
-    background: #f4f3ee;
     margin: 0;
-    padding: 20px;
-    color: #2c2c2a;
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--white);
+    -webkit-font-smoothing: antialiased;
   }
-  .container { max-width: 480px; margin: 0 auto; }
-  h1 { font-size: 24px; font-weight: 700; margin-bottom: 4px; letter-spacing: 0.5px; }
-  .subtitle { color: #5f5e5a; font-size: 14px; margin-bottom: 20px; }
-  .tabs { display: flex; gap: 8px; margin-bottom: 20px; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--black); outline-offset: 2px; }
+  .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+  .latin { font-family: var(--font-latin); letter-spacing: -0.02em; }
+
+  /* ---------- Top bar ---------- */
+  .topbar { background: var(--black); color: var(--white); }
+  .topbar-inner {
+    max-width: 1080px; margin: 0 auto; padding: 0 24px;
+    height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  }
+  .wordmark {
+    font-family: var(--font-latin); font-weight: 700; font-size: 22px;
+    letter-spacing: -0.04em; direction: ltr; white-space: nowrap;
+  }
+  .tabs { display: flex; height: 100%; gap: 4px; }
   .tab-btn {
-    flex: 1; padding: 10px; border: none; border-radius: 8px;
-    background: #e5e3da; color: #5f5e5a; font-size: 14px; cursor: pointer;
-    font-weight: 500;
+    height: 100%; padding: 0 16px; background: none; border: 0;
+    border-bottom: 3px solid transparent; border-top: 3px solid transparent;
+    color: #AFAFAF; font-size: 15px; font-weight: 500;
+    transition: color var(--ease), border-color var(--ease);
   }
-  .tab-btn.active { background: #0f6e56; color: white; }
-  .card {
-    background: white; border-radius: 12px; padding: 20px;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  .tab-btn:hover { color: var(--white); }
+  .tab-btn.active { color: var(--white); border-bottom-color: var(--white); font-weight: 600; }
+  .tab-btn:focus-visible { outline-color: var(--white); outline-offset: -6px; }
+
+  /* ---------- Page ---------- */
+  .page { max-width: 1080px; margin: 0 auto; padding: 0 24px 80px; }
+  .page-head { padding: 48px 0 32px; border-bottom: 1px solid var(--border); }
+  .page-head h1 { margin: 0; font-size: 40px; line-height: 1.15; font-weight: 700; }
+  .page-head p { margin: 12px 0 0; font-size: 18px; color: var(--text-2); max-width: 560px; }
+
+  .layout {
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 56px; align-items: start; padding-top: 8px;
   }
-  label { display: block; font-size: 14px; font-weight: 500; margin: 14px 0 6px; }
-  label:first-child { margin-top: 0; }
-  input {
-    width: 100%; padding: 10px 12px; border: 1px solid #d3d1c7;
-    border-radius: 8px; font-size: 14px; font-family: inherit;
-    background: #fafaf7;
+
+  /* ---------- Form blocks ---------- */
+  .block { padding: 32px 0; border-bottom: 1px solid var(--border); }
+  .block:last-child { border-bottom: 0; }
+  .block-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+  .step { font-family: var(--font-latin); font-size: 13px; font-weight: 600; color: var(--text-3); letter-spacing: 0; }
+  .block-head h2 { margin: 0; font-size: 22px; font-weight: 700; line-height: 1.3; }
+  .block-head .text-btn { margin-inline-start: auto; }
+
+  .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field-label { display: block; font-size: 14px; font-weight: 600; margin: 0 0 8px; }
+  .group-label { display: block; font-size: 14px; font-weight: 600; margin: 24px 0 8px; }
+  .group-label:first-of-type { margin-top: 0; }
+  .hint { font-size: 13px; color: var(--text-3); margin-top: 6px; }
+
+  input[type="text"], input[type="tel"] {
+    width: 100%; height: 48px; padding: 0 16px;
+    background: var(--surface); border: 2px solid transparent; border-radius: var(--radius);
+    font-size: 16px; transition: border-color var(--ease), background-color var(--ease);
   }
-  input:focus { outline: none; border-color: #0f6e56; }
-  .route-group { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
-  .route-chip {
-    padding: 12px; border: 1px solid #d3d1c7; border-radius: 8px;
-    font-size: 14px; cursor: pointer; background: white; display: flex;
-    align-items: center; gap: 8px;
+  input::placeholder { color: var(--text-3); }
+  input:hover { background: var(--surface-2); }
+  input:focus { outline: none; border-color: var(--black); background: var(--white); }
+  input[type="tel"] { text-align: right; }
+
+  /* Options (single + multi select) */
+  .route-group, .direction-group, .time-group { display: grid; gap: 8px; }
+  .route-group, .direction-group, .time-group { grid-template-columns: 1fr 1fr; }
+  .option {
+    display: flex; align-items: center; gap: 12px;
+    min-height: 56px; padding: 12px 16px; width: 100%;
+    background: var(--surface); border: 2px solid transparent; border-radius: var(--radius);
+    font-size: 16px; font-weight: 500; text-align: right;
+    transition: background-color var(--ease), border-color var(--ease);
   }
-  .route-chip .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .route-chip.selected { border-color: #0f6e56; background: #eef6f3; font-weight: 600; }
-  .checkbox-group { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-  .day-chip {
-    padding: 6px 12px; border: 1px solid #d3d1c7; border-radius: 20px;
-    font-size: 13px; cursor: pointer; background: white; user-select: none;
+  .option:hover { background: var(--surface-2); }
+  .option.selected { background: var(--white); border-color: var(--black); }
+  .option-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .option-title { font-weight: 600; }
+  .option-sub { font-size: 13px; color: var(--text-2); }
+  .radio {
+    width: 20px; height: 20px; flex-shrink: 0; border-radius: 50%;
+    border: 2px solid var(--text-3); background: var(--white);
+    transition: border-width var(--ease), border-color var(--ease);
   }
-  .day-chip.selected { background: #0f6e56; color: white; border-color: #0f6e56; }
-  .direction-group, .time-group { display: flex; gap: 8px; margin-top: 4px; }
-  .direction-chip, .time-chip {
-    flex: 1; text-align: center; padding: 10px; border: 1px solid #d3d1c7;
-    border-radius: 8px; font-size: 14px; cursor: pointer; background: white;
-  }
-  .direction-chip.selected, .time-chip.selected { background: #0f6e56; color: white; border-color: #0f6e56; }
+  .option.selected .radio { border: 6px solid var(--black); }
+  .route-mark { width: 4px; align-self: stretch; border-radius: 2px; flex-shrink: 0; }
+  .option .end { margin-inline-start: auto; }
+
   .time-section { display: none; }
   .time-section.active { display: block; }
-  button.submit {
-    width: 100%; padding: 13px; margin-top: 20px; border: none;
-    border-radius: 8px; background: #0f6e56; color: white;
-    font-size: 15px; font-weight: 500; cursor: pointer;
+  .time-empty {
+    min-height: 56px; display: flex; align-items: center; padding: 0 16px;
+    border: 1px dashed var(--border); border-radius: var(--radius);
+    color: var(--text-3); font-size: 14px;
   }
-  button.submit:disabled { background: #b4b2a9; }
-  .error { color: #A32D2D; font-size: 13px; margin-top: 4px; }
-  .success-box { text-align: center; padding: 30px 20px; }
-  .success-box .icon { font-size: 40px; margin-bottom: 10px; }
-  .entry { border-bottom: 1px solid #eee; padding: 12px 0; font-size: 14px; }
-  .entry:last-child { border-bottom: none; }
-  .entry-name { font-weight: 600; }
-  .entry-meta { color: #5f5e5a; font-size: 13px; margin-top: 2px; }
-  .empty-state { text-align: center; color: #888780; padding: 30px 0; font-size: 14px; }
-  .count-badge {
-    display: inline-block; background: #0f6e56; color: white;
-    border-radius: 12px; padding: 2px 10px; font-size: 12px; margin-right: 6px;
+  .time-chip .option-title { font-family: var(--font-latin); font-size: 17px; letter-spacing: -0.01em; }
+
+  .checkbox-group { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .day-chip {
+    height: 48px; background: var(--surface); border: 2px solid transparent;
+    border-radius: var(--radius); font-size: 15px; font-weight: 500;
+    transition: background-color var(--ease), color var(--ease);
   }
-  .loading { text-align: center; color: #888780; padding: 20px; }
+  .day-chip:hover { background: var(--surface-2); }
+  .day-chip.selected { background: var(--black); color: var(--white); }
+  .day-chip.selected:hover { background: var(--hover); }
+
+  .text-btn {
+    background: none; border: 0; padding: 4px 0; font-size: 14px; font-weight: 600;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px;
+  }
+  .text-btn:hover { color: var(--hover); }
+
+  /* ---------- Summary / aside ---------- */
+  .summary {
+    position: sticky; top: 24px; margin-top: 32px;
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 24px;
+  }
+  .summary h2 { margin: 0 0 16px; font-size: 18px; font-weight: 700; }
+  .summary dl { margin: 0; }
+  .summary-row {
+    display: flex; justify-content: space-between; gap: 16px;
+    padding: 12px 0; border-top: 1px solid var(--border); font-size: 14px;
+  }
+  .summary-row dt { color: var(--text-2); flex-shrink: 0; }
+  .summary-row dd { margin: 0; font-weight: 600; text-align: left; }
+  .summary-row dd.empty { color: var(--text-3); font-weight: 400; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 52px; padding: 0 20px; border-radius: var(--radius);
+    font-size: 16px; font-weight: 600; border: 0; text-decoration: none;
+    transition: background-color var(--ease), color var(--ease);
+  }
+  .btn-primary { background: var(--black); color: var(--white); }
+  .btn-primary:hover { background: var(--hover); }
+  .btn-primary:disabled { background: var(--surface-2); color: var(--text-3); cursor: not-allowed; }
+  .btn-secondary { background: var(--surface); color: var(--black); }
+  .btn-secondary:hover { background: var(--surface-2); }
+  .btn-block { width: 100%; }
+  button.submit { margin-top: 20px; }
+  .fine-print { margin: 12px 0 0; font-size: 13px; color: var(--text-3); line-height: 1.6; }
+
+  .error {
+    display: flex; gap: 8px; margin-top: 16px; padding: 12px;
+    border-radius: var(--radius); background: #FFF0EE; color: #A1001C;
+    font-size: 14px; line-height: 1.5;
+  }
+  .error::before { content: ''; width: 3px; flex-shrink: 0; background: var(--negative); border-radius: 2px; }
+
+  /* ---------- Success ---------- */
+  .success-box { max-width: 560px; padding: 56px 0; }
+  .success-mark {
+    width: 48px; height: 48px; border-radius: var(--radius);
+    background: var(--accent); color: var(--white);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 24px;
+  }
+  .success-box h2 { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; }
+  .success-box > p { margin: 12px 0 0; font-size: 17px; color: var(--text-2); }
+  .success-box dl { margin: 32px 0 0; border-bottom: 1px solid var(--border); }
+  .success-actions { display: flex; gap: 8px; margin-top: 32px; flex-wrap: wrap; }
+
+  /* ---------- Admin ---------- */
+  .admin-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    padding: 48px 0 24px; border-bottom: 1px solid var(--border);
+  }
+  .admin-head h1 { margin: 0; font-size: 32px; font-weight: 700; }
+  .admin-head .btn { height: 44px; font-size: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid var(--border); }
+  .stat { padding: 24px 0; }
+  .stat + .stat { padding-inline-start: 24px; border-inline-start: 1px solid var(--border); }
+  .stat-label { font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 8px; }
+  .stat-value { font-family: var(--font-latin); font-size: 36px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; margin-top: 6px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  .entries-head, .entry {
+    display: grid; grid-template-columns: 1.4fr 1.1fr 1fr 1.5fr; gap: 16px; align-items: start;
+  }
+  .entries-head {
+    padding: 12px 0; font-size: 12px; font-weight: 600; color: var(--text-3);
+    border-bottom: 1px solid var(--border);
+  }
+  .entry { padding: 16px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .entry-name { font-weight: 600; font-size: 15px; }
+  .entry-phone { color: var(--black); font-size: 14px; text-underline-offset: 3px; text-decoration-color: var(--border); }
+  .entry-phone:hover { text-decoration-color: var(--black); }
+  .entry-meta { color: var(--text-2); }
+  .entry-route { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+  .entry-cell-label { display: none; }
+  .entry-date { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .empty-state, .loading { padding: 64px 0; text-align: center; color: var(--text-2); font-size: 15px; }
+  .empty-state strong { display: block; color: var(--black); font-size: 17px; margin-bottom: 4px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 880px) {
+    .layout { grid-template-columns: 1fr; gap: 0; }
+    .summary { position: static; margin-top: 8px; }
+  }
+  @media (max-width: 640px) {
+    .topbar-inner, .page { padding-left: 16px; padding-right: 16px; }
+    .tab-btn { padding: 0 10px; font-size: 14px; }
+    .page-head { padding: 32px 0 24px; }
+    .page-head h1 { font-size: 30px; }
+    .page-head p { font-size: 16px; }
+    .fields { grid-template-columns: 1fr; }
+    .route-group { grid-template-columns: 1fr; }
+    .checkbox-group { grid-template-columns: repeat(3, 1fr); }
+    .summary { padding: 20px; }
+    .admin-head { padding-top: 32px; }
+    .admin-head h1 { font-size: 26px; }
+    .stat-value { font-size: 28px; }
+    .stat + .stat { padding-inline-start: 16px; }
+    .entries-head { display: none; }
+    .entry { grid-template-columns: 1fr 1fr; row-gap: 10px; }
+    .entry > :first-child { grid-column: 1 / -1; }
+    .entry-cell-label { display: block; font-size: 12px; color: var(--text-3); margin-bottom: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>The Way</h1>
-  <div class="subtitle">اطلب رحلتك وهنوصلك بسواق على نفس الخط</div>
 
-  <div class="tabs">
-    <button class="tab-btn active" onclick="showTab('form')" id="tabFormBtn">طلب رحلة</button>
-    <button class="tab-btn" onclick="showTab('admin')" id="tabAdminBtn">كل الطلبات</button>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="wordmark">The Way</div>
+    <nav class="tabs" aria-label="الأقسام">
+      <button class="tab-btn active" onclick="showTab('form')" id="tabFormBtn" aria-current="page">طلب رحلة</button>
+      <button class="tab-btn" onclick="showTab('admin')" id="tabAdminBtn">الطلبات</button>
+    </nav>
   </div>
+</header>
 
-  <div class="card" id="formView">
+<main class="page">
+
+  <!-- ========== Booking ========== -->
+  <div id="formView">
     <div id="formInner">
-      <label>الاسم</label>
-      <input type="text" id="fName" placeholder="اسمك">
+      <div class="page-head">
+        <h1>احجز كرسيك على خطك</h1>
+        <p>اختار الخط والميعاد والأيام اللي تناسبك. هنكلمك على واتساب أول ما السواق يتحدد.</p>
+      </div>
 
-      <label>رقم الواتساب</label>
-      <input type="text" id="fPhone" placeholder="01xxxxxxxxx">
+      <div class="layout">
+        <div>
+          <section class="block" aria-labelledby="h-details">
+            <div class="block-head">
+              <span class="step">01</span>
+              <h2 id="h-details">بياناتك</h2>
+            </div>
+            <div class="fields">
+              <div>
+                <label class="field-label" for="fName">الاسم</label>
+                <input type="text" id="fName" placeholder="الاسم بالكامل" autocomplete="name">
+              </div>
+              <div>
+                <label class="field-label" for="fPhone">رقم الواتساب</label>
+                <input type="tel" id="fPhone" placeholder="01xxxxxxxxx" inputmode="tel" autocomplete="tel" dir="ltr">
+                <div class="hint">هنأكد معاك الحجز على الرقم ده.</div>
+              </div>
+            </div>
+          </section>
 
-      <label>اختار خطك</label>
-      <div class="route-group" id="routeGroup">
-        <div class="route-chip" data-route="مقطم">
-          <span class="dot" style="background:#0f6e56"></span> خط المقطم والدائري
+          <section class="block" aria-labelledby="h-route">
+            <div class="block-head">
+              <span class="step">02</span>
+              <h2 id="h-route">الخط والاتجاه</h2>
+            </div>
+
+            <span class="group-label" id="lbl-route">الخط</span>
+            <div class="route-group" id="routeGroup" role="radiogroup" aria-labelledby="lbl-route">
+              <button type="button" class="option route-chip" data-route="مقطم" role="radio" aria-checked="false">
+                <span class="radio" aria-hidden="true"></span>
+                <span class="option-body"><span class="option-title">خط المقطم والدائري</span></span>
+                <span class="route-mark end" style="background:var(--route-moqattam)" aria-hidden="true"></span>
+              </button>
+              <button type="button" class="option route-chip" data-route="معادي" role="radio" aria-checked="false">
+                <span class="radio" aria-hidden="true"></span>
+                <span class="option-body"><span class="option-title">خط المعادي</span></span>
+                <span class="route-mark end" style="background:var(--route-maadi)" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <span class="group-label" id="lbl-dir">الاتجاه</span>
+            <div class="direction-group" id="directionGroup" role="radiogroup" aria-labelledby="lbl-dir">
+              <button type="button" class="option direction-chip" data-val="ذهاب" role="radio" aria-checked="false">
+                <span class="radio" aria-hidden="true"></span>
+                <span class="option-body">
+                  <span class="option-title">ذهاب</span>
+                  <span class="option-sub"><span class="ltr">7:30 / 9:30 AM</span></span>
+                </span>
+              </button>
+              <button type="button" class="option direction-chip" data-val="عودة" role="radio" aria-checked="false">
+                <span class="radio" aria-hidden="true"></span>
+                <span class="option-body">
+                  <span class="option-title">عودة</span>
+                  <span class="option-sub"><span class="ltr">4:30 / 6:30 PM</span></span>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <section class="block" aria-labelledby="h-time">
+            <div class="block-head">
+              <span class="step">03</span>
+              <h2 id="h-time">الميعاد والأيام</h2>
+            </div>
+
+            <span class="group-label" id="lbl-time">ميعاد التحرك</span>
+            <div class="time-empty" id="timeEmpty">اختار ذهاب أو عودة الأول عشان تظهر المواعيد.</div>
+            <div class="time-section" id="timeGo">
+              <div class="time-group" role="radiogroup" aria-labelledby="lbl-time">
+                <button type="button" class="option time-chip" data-time="7:30 AM" role="radio" aria-checked="false">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="option-body"><span class="option-title ltr">7:30 AM</span></span>
+                </button>
+                <button type="button" class="option time-chip" data-time="9:30 AM" role="radio" aria-checked="false">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="option-body"><span class="option-title ltr">9:30 AM</span></span>
+                </button>
+              </div>
+            </div>
+            <div class="time-section" id="timeBack">
+              <div class="time-group" role="radiogroup" aria-labelledby="lbl-time">
+                <button type="button" class="option time-chip" data-time="4:30 PM" role="radio" aria-checked="false">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="option-body"><span class="option-title ltr">4:30 PM</span></span>
+                </button>
+                <button type="button" class="option time-chip" data-time="6:30 PM" role="radio" aria-checked="false">
+                  <span class="radio" aria-hidden="true"></span>
+                  <span class="option-body"><span class="option-title ltr">6:30 PM</span></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="block-head" style="margin:28px 0 8px;">
+              <span class="group-label" id="lbl-days" style="margin:0;">الأيام</span>
+              <button type="button" class="text-btn" id="allDaysBtn">كل الأيام</button>
+            </div>
+            <div class="checkbox-group" id="dayChips" role="group" aria-labelledby="lbl-days">
+              <button type="button" class="day-chip" data-day="السبت" aria-pressed="false">السبت</button>
+              <button type="button" class="day-chip" data-day="الأحد" aria-pressed="false">الأحد</button>
+              <button type="button" class="day-chip" data-day="الاثنين" aria-pressed="false">الاثنين</button>
+              <button type="button" class="day-chip" data-day="الثلاثاء" aria-pressed="false">الثلاثاء</button>
+              <button type="button" class="day-chip" data-day="الأربعاء" aria-pressed="false">الأربعاء</button>
+              <button type="button" class="day-chip" data-day="الخميس" aria-pressed="false">الخميس</button>
+            </div>
+          </section>
         </div>
-        <div class="route-chip" data-route="معادي">
-          <span class="dot" style="background:#c0562a"></span> خط المعادي
-        </div>
-      </div>
 
-      <label>الرحلة</label>
-      <div class="direction-group" id="directionGroup">
-        <div class="direction-chip" data-val="ذهاب">ذهاب</div>
-        <div class="direction-chip" data-val="عودة">عودة</div>
+        <aside>
+          <div class="summary" aria-labelledby="h-summary">
+            <h2 id="h-summary">ملخص الطلب</h2>
+            <dl>
+              <div class="summary-row"><dt>الخط</dt><dd id="sumRoute" class="empty">—</dd></div>
+              <div class="summary-row"><dt>الاتجاه</dt><dd id="sumDirection" class="empty">—</dd></div>
+              <div class="summary-row"><dt>الميعاد</dt><dd id="sumTime" class="empty">—</dd></div>
+              <div class="summary-row"><dt>الأيام</dt><dd id="sumDays" class="empty">—</dd></div>
+            </dl>
+            <div class="error" id="formError" role="alert" style="display:none;"></div>
+            <button class="btn btn-primary btn-block submit" id="submitBtn" onclick="submitForm()">ابعت الطلب</button>
+            <p class="fine-print">مش هتدفع حاجة دلوقتي. بعد الإرسال هيفتح واتساب برسالة طلبك جاهزة، دوس إرسال هناك.</p>
+          </div>
+        </aside>
       </div>
-
-      <label>الوقت المطلوب</label>
-      <div class="time-section" id="timeGo">
-        <div class="time-group">
-          <div class="time-chip" data-time="7:30 AM">7:30 AM</div>
-          <div class="time-chip" data-time="9:30 AM">9:30 AM</div>
-        </div>
-      </div>
-      <div class="time-section" id="timeBack">
-        <div class="time-group">
-          <div class="time-chip" data-time="4:30 PM">4:30 PM</div>
-          <div class="time-chip" data-time="6:30 PM">6:30 PM</div>
-        </div>
-      </div>
-
-      <label>الأيام</label>
-      <div class="checkbox-group" id="dayChips">
-        <span class="day-chip" data-day="السبت">السبت</span>
-        <span class="day-chip" data-day="الأحد">الأحد</span>
-        <span class="day-chip" data-day="الاثنين">الاثنين</span>
-        <span class="day-chip" data-day="الثلاثاء">الثلاثاء</span>
-        <span class="day-chip" data-day="الأربعاء">الأربعاء</span>
-        <span class="day-chip" data-day="الخميس">الخميس</span>
-      </div>
-
-      <div class="error" id="formError" style="display:none;"></div>
-      <button class="submit" id="submitBtn" onclick="submitForm()">إرسال الطلب</button>
     </div>
-    <div class="success-box" id="successBox" style="display:none;">
-      <div class="icon">✓</div>
-      <div style="font-weight:600; margin-bottom:6px;">تم إرسال طلبك</div>
-      <div style="color:#5f5e5a; font-size:14px;">هيتواصل معاك على الواتساب أول ما يتحدد السواق</div>
+
+    <div class="success-box" id="successBox" style="display:none;" role="status">
+      <div class="success-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="square"/></svg>
+      </div>
+      <h2>وصلنا طلبك</h2>
+      <p>هنكلمك على واتساب على <span class="ltr" id="successPhone"></span> أول ما السواق يتحدد.</p>
+      <dl id="successSummary"></dl>
+      <div class="success-actions">
+        <button type="button" class="btn btn-primary" onclick="resetForm()">طلب جديد</button>
+        <button type="button" class="btn btn-secondary" id="reopenWaBtn" onclick="reopenWhatsApp()">واتساب ما فتحش؟ افتحه تاني</button>
+      </div>
     </div>
   </div>
 
-  <div class="card" id="adminView" style="display:none;">
-    <div id="adminList" class="loading">جاري التحميل...</div>
+  <!-- ========== Requests ========== -->
+  <div id="adminView" style="display:none;">
+    <div class="admin-head">
+      <h1>الطلبات</h1>
+      <button type="button" class="btn btn-secondary" onclick="loadAdmin()">تحديث</button>
+    </div>
+    <div id="adminList" class="loading">بنحمّل الطلبات...</div>
   </div>
-</div>
+
+</main>
 
 <script>
 let selectedDays = new Set();
 let selectedDirection = null;
 let selectedRoute = null;
 let selectedTime = null;
+let lastWaUrl = null;
 
 const ROUTE_LABELS = {
   'مقطم': 'خط المقطم والدائري',
   'معادي': 'خط المعادي'
 };
 
+const ROUTE_COLORS = {
+  'مقطم': 'var(--route-moqattam)',
+  'معادي': 'var(--route-maadi)'
+};
+
+const DAY_ORDER = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+
 const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbz9lGgkgV-wXath_AxyIjfcAAc85C_27hVtBS2-7iOSk6GohQ8R1NpYZRSCuNvvQ05Spg/exec';
+
+/* ---------- Selection ---------- */
+function selectOne(selector, chip) {
+  document.querySelectorAll(selector).forEach(c => {
+    c.classList.remove('selected');
+    c.setAttribute('aria-checked', 'false');
+  });
+  if (chip) {
+    chip.classList.add('selected');
+    chip.setAttribute('aria-checked', 'true');
+  }
+}
+
+function setDay(chip, on) {
+  const day = chip.dataset.day;
+  if (on) selectedDays.add(day); else selectedDays.delete(day);
+  chip.classList.toggle('selected', on);
+  chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+}
 
 document.querySelectorAll('.day-chip').forEach(chip => {
   chip.addEventListener('click', () => {
-    const day = chip.dataset.day;
-    if (selectedDays.has(day)) {
-      selectedDays.delete(day);
-      chip.classList.remove('selected');
-    } else {
-      selectedDays.add(day);
-      chip.classList.add('selected');
-    }
+    setDay(chip, !selectedDays.has(chip.dataset.day));
+    updateSummary();
   });
+});
+
+document.getElementById('allDaysBtn').addEventListener('click', () => {
+  const chips = document.querySelectorAll('.day-chip');
+  const allOn = selectedDays.size === chips.length;
+  chips.forEach(c => setDay(c, !allOn));
+  updateSummary();
 });
 
 document.querySelectorAll('.route-chip').forEach(chip => {
   chip.addEventListener('click', () => {
-    document.querySelectorAll('.route-chip').forEach(c => c.classList.remove('selected'));
-    chip.classList.add('selected');
+    selectOne('.route-chip', chip);
     selectedRoute = chip.dataset.route;
+    updateSummary();
   });
 });
 
 document.querySelectorAll('.direction-chip').forEach(chip => {
   chip.addEventListener('click', () => {
-    document.querySelectorAll('.direction-chip').forEach(c => c.classList.remove('selected'));
-    chip.classList.add('selected');
+    selectOne('.direction-chip', chip);
     selectedDirection = chip.dataset.val;
     selectedTime = null;
-    document.querySelectorAll('.time-chip').forEach(c => c.classList.remove('selected'));
+    selectOne('.time-chip', null);
     document.getElementById('timeGo').classList.toggle('active', selectedDirection === 'ذهاب');
     document.getElementById('timeBack').classList.toggle('active', selectedDirection === 'عودة');
+    document.getElementById('timeEmpty').style.display = 'none';
+    updateSummary();
   });
 });
 
 document.querySelectorAll('.time-chip').forEach(chip => {
   chip.addEventListener('click', () => {
-    document.querySelectorAll('.time-chip').forEach(c => c.classList.remove('selected'));
-    chip.classList.add('selected');
+    selectOne('.time-chip', chip);
     selectedTime = chip.dataset.time;
+    updateSummary();
   });
 });
 
+function orderedDays(days) {
+  return DAY_ORDER.filter(d => days.includes(d));
+}
+
+function setSummaryValue(id, value, ltr) {
+  const el = document.getElementById(id);
+  el.classList.toggle('empty', !value);
+  el.innerHTML = '';
+  if (!value) { el.textContent = '—'; return; }
+  if (ltr) {
+    const s = document.createElement('span');
+    s.className = 'ltr';
+    s.textContent = value;
+    el.appendChild(s);
+  } else {
+    el.textContent = value;
+  }
+}
+
+function daysText(days) {
+  if (days.length === DAY_ORDER.length) return 'كل الأيام (السبت للخميس)';
+  return orderedDays(days).join('، ');
+}
+
+function updateSummary() {
+  clearError();
+  setSummaryValue('sumRoute', selectedRoute ? ROUTE_LABELS[selectedRoute] : null);
+  setSummaryValue('sumDirection', selectedDirection);
+  setSummaryValue('sumTime', selectedTime, true);
+  setSummaryValue('sumDays', selectedDays.size ? daysText(Array.from(selectedDays)) : null);
+  document.getElementById('allDaysBtn').textContent =
+    selectedDays.size === DAY_ORDER.length ? 'إلغاء الكل' : 'كل الأيام';
+}
+
+['fName', 'fPhone'].forEach(id =>
+  document.getElementById(id).addEventListener('input', clearError));
+
+/* ---------- Tabs ---------- */
 function showTab(tab) {
-  document.getElementById('tabFormBtn').classList.toggle('active', tab === 'form');
-  document.getElementById('tabAdminBtn').classList.toggle('active', tab === 'admin');
+  const formBtn = document.getElementById('tabFormBtn');
+  const adminBtn = document.getElementById('tabAdminBtn');
+  formBtn.classList.toggle('active', tab === 'form');
+  adminBtn.classList.toggle('active', tab === 'admin');
+  formBtn.toggleAttribute('aria-current', tab === 'form');
+  adminBtn.toggleAttribute('aria-current', tab === 'admin');
+  if (tab === 'form') formBtn.setAttribute('aria-current', 'page');
+  if (tab === 'admin') adminBtn.setAttribute('aria-current', 'page');
   document.getElementById('formView').style.display = tab === 'form' ? 'block' : 'none';
   document.getElementById('adminView').style.display = tab === 'admin' ? 'block' : 'none';
   if (tab === 'admin') loadAdmin();
 }
 
+/* ---------- Errors ---------- */
 function showError(msg) {
   const el = document.getElementById('formError');
   el.textContent = msg;
-  el.style.display = 'block';
+  el.style.display = 'flex';
 }
 
 function clearError() {
   document.getElementById('formError').style.display = 'none';
 }
 
+/* ---------- Submit ---------- */
 async function submitForm() {
   clearError();
   const name = document.getElementById('fName').value.trim();
   const phone = document.getElementById('fPhone').value.trim();
 
-  if (!name || !phone || !selectedRoute || !selectedDirection || !selectedTime || selectedDays.size === 0) {
-    showError('من فضلك املا كل الحقول، اختار خطك، الرحلة، الوقت، ويوم واحد على الأقل');
+  const missing = [];
+  if (!name) missing.push('الاسم');
+  if (!phone) missing.push('رقم الواتساب');
+  if (!selectedRoute) missing.push('الخط');
+  if (!selectedDirection) missing.push('الاتجاه');
+  if (!selectedTime) missing.push('الميعاد');
+  if (selectedDays.size === 0) missing.push('يوم واحد على الأقل');
+
+  if (missing.length) {
+    showError('ناقص: ' + missing.join('، ') + '.');
     return;
   }
 
@@ -237,7 +602,7 @@ async function submitForm() {
 
   const btn = document.getElementById('submitBtn');
   btn.disabled = true;
-  btn.textContent = 'جاري الإرسال...';
+  btn.textContent = 'بنبعت الطلب...';
 
   const entry = {
     name, phone,
@@ -256,17 +621,57 @@ async function submitForm() {
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(entry)
     });
+    renderSuccess(entry);
     document.getElementById('formInner').style.display = 'none';
     document.getElementById('successBox').style.display = 'block';
+    window.scrollTo(0, 0);
     sendToWhatsApp(entry, waWindow);
   } catch (e) {
     if (waWindow) waWindow.close();
-    showError('حصل خطأ، جرب تاني');
+    showError('الطلب ما اتبعتش. اتأكد من النت وجرب تاني.');
+  } finally {
     btn.disabled = false;
-    btn.textContent = 'إرسال الطلب';
+    btn.textContent = 'ابعت الطلب';
   }
 }
 
+function renderSuccess(entry) {
+  document.getElementById('successPhone').textContent = entry.phone;
+  const rows = [
+    ['الخط', entry.routeLabel, false],
+    ['الاتجاه', entry.direction, false],
+    ['الميعاد', entry.time, true],
+    ['الأيام', daysText(entry.days), false]
+  ];
+  document.getElementById('successSummary').innerHTML = rows.map(([k, v, ltr]) =>
+    '<div class="summary-row"><dt>' + k + '</dt><dd>' +
+    (ltr ? '<span class="ltr">' + escapeHtml(v) + '</span>' : escapeHtml(v)) +
+    '</dd></div>'
+  ).join('');
+}
+
+function resetForm() {
+  document.getElementById('fName').value = '';
+  document.getElementById('fPhone').value = '';
+  selectedRoute = null;
+  selectedDirection = null;
+  selectedTime = null;
+  selectOne('.route-chip', null);
+  selectOne('.direction-chip', null);
+  selectOne('.time-chip', null);
+  document.querySelectorAll('.day-chip').forEach(c => setDay(c, false));
+  document.getElementById('timeGo').classList.remove('active');
+  document.getElementById('timeBack').classList.remove('active');
+  document.getElementById('timeEmpty').style.display = 'flex';
+  updateSummary();
+  clearError();
+  document.getElementById('successBox').style.display = 'none';
+  document.getElementById('formInner').style.display = 'block';
+  window.scrollTo(0, 0);
+  document.getElementById('fName').focus();
+}
+
+/* ---------- WhatsApp ---------- */
 function sendToWhatsApp(entry, waWindow) {
   const ownerNumber = '201014757996';
   const msg = 'طلب رحلة جديد - The Way\n' +
@@ -277,6 +682,7 @@ function sendToWhatsApp(entry, waWindow) {
     'الوقت: ' + entry.time + '\n' +
     'الأيام: ' + entry.days.join('، ');
   const waUrl = 'https://wa.me/' + ownerNumber + '?text=' + encodeURIComponent(msg);
+  lastWaUrl = waUrl;
   if (waWindow) {
     waWindow.location.href = waUrl;
   } else {
@@ -284,35 +690,73 @@ function sendToWhatsApp(entry, waWindow) {
   }
 }
 
+function reopenWhatsApp() {
+  if (lastWaUrl) window.open(lastWaUrl, '_blank');
+}
+
+/* ---------- Requests list ---------- */
+function waLink(phone) {
+  const digits = String(phone || '').replace(/\D/g, '');
+  if (!digits) return null;
+  if (digits.startsWith('0')) return 'https://wa.me/2' + digits;
+  return 'https://wa.me/' + digits;
+}
+
+function formatDate(value) {
+  const d = new Date(value);
+  if (!value || isNaN(d)) return '';
+  return d.toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+}
+
 async function loadAdmin() {
   const container = document.getElementById('adminList');
-  container.innerHTML = '<div class="loading">جاري التحميل...</div>';
+  container.className = 'loading';
+  container.textContent = 'بنحمّل الطلبات...';
   try {
     const res = await fetch(BACKEND_URL);
     const entries = await res.json();
+    container.className = '';
     if (!entries || entries.length === 0) {
-      container.innerHTML = '<div class="empty-state">لسه مفيش طلبات</div>';
+      container.innerHTML = '<div class="empty-state"><strong>مفيش طلبات لسه</strong>أول طلب هيظهر هنا.</div>';
       return;
     }
     entries.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-    let html = '<div style="margin-bottom:12px;"><span class="count-badge">' + entries.length + '</span> طلب</div>';
+
+    const countFor = key => entries.filter(e => e.route === key).length;
+    let html = '<div class="stats">' +
+      '<div class="stat"><div class="stat-label">كل الطلبات</div><div class="stat-value">' + entries.length + '</div></div>' +
+      '<div class="stat"><div class="stat-label"><span class="dot" style="background:' + ROUTE_COLORS['مقطم'] + '"></span>المقطم والدائري</div><div class="stat-value">' + countFor('مقطم') + '</div></div>' +
+      '<div class="stat"><div class="stat-label"><span class="dot" style="background:' + ROUTE_COLORS['معادي'] + '"></span>المعادي</div><div class="stat-value">' + countFor('معادي') + '</div></div>' +
+      '</div>';
+
+    html += '<div class="entries-head"><div>العميل</div><div>الخط</div><div>الرحلة</div><div>الأيام</div></div>';
+
     for (const e of entries) {
-      const daysStr = Array.isArray(e.days) ? e.days.join('، ') : e.days;
+      const daysStr = Array.isArray(e.days) ? orderedDays(e.days).join('، ') : e.days;
+      const link = waLink(e.phone);
+      const phoneHtml = link
+        ? '<a class="entry-phone ltr" href="' + link + '" target="_blank" rel="noopener">' + escapeHtml(e.phone) + '</a>'
+        : '<span class="entry-phone ltr">' + escapeHtml(e.phone) + '</span>';
+      const color = ROUTE_COLORS[e.route] || 'var(--text-3)';
+      const date = formatDate(e.timestamp);
       html += '<div class="entry">' +
-        '<div class="entry-name">' + escapeHtml(e.name) + ' — ' + escapeHtml(e.phone) + '</div>' +
-        '<div class="entry-meta">' + escapeHtml(e.routeLabel) + ' · ' + escapeHtml(e.direction) + ' · ' + escapeHtml(e.time) + '</div>' +
-        '<div class="entry-meta">' + escapeHtml(daysStr) + '</div>' +
+        '<div><div class="entry-name">' + escapeHtml(e.name) + '</div>' + phoneHtml +
+          (date ? '<div class="entry-date">' + escapeHtml(date) + '</div>' : '') + '</div>' +
+        '<div><span class="entry-cell-label">الخط</span><div class="entry-route"><span class="dot" style="background:' + color + '"></span>' + escapeHtml(e.routeLabel) + '</div></div>' +
+        '<div><span class="entry-cell-label">الرحلة</span><div class="entry-meta">' + escapeHtml(e.direction) + ' · <span class="ltr">' + escapeHtml(e.time) + '</span></div></div>' +
+        '<div><span class="entry-cell-label">الأيام</span><div class="entry-meta">' + escapeHtml(daysStr) + '</div></div>' +
         '</div>';
     }
     container.innerHTML = html;
   } catch (e) {
-    container.innerHTML = '<div class="empty-state">حصل خطأ في تحميل الطلبات</div>';
+    container.className = '';
+    container.innerHTML = '<div class="empty-state"><strong>الطلبات ما اتحملتش</strong>اتأكد من النت ودوس تحديث.</div>';
   }
 }
 
 function escapeHtml(str) {
   const div = document.createElement('div');
-  div.textContent = str;
+  div.textContent = str == null ? '' : String(str);
   return div.innerHTML;
 }
 </script>
